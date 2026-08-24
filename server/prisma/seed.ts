@@ -1,0 +1,89 @@
+import 'dotenv/config';
+import { randomUUID } from 'node:crypto';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '../src/generated/prisma/client.js';
+import { hashPassword } from 'better-auth/crypto';
+
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
+const prisma = new PrismaClient({ adapter });
+
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL!;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD!;
+
+async function seedAdmin() {
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+    throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD must be set in environment');
+  }
+
+  const passwordHash = await hashPassword(ADMIN_PASSWORD);
+
+  const admin = await prisma.user.upsert({
+    where: { email: ADMIN_EMAIL },
+    update: { role: 'admin' },
+    create: {
+      id: randomUUID(),
+      name: 'Admin',
+      email: ADMIN_EMAIL,
+      emailVerified: true,
+      role: 'admin'
+    }
+  });
+
+  const existingAccount = await prisma.account.findFirst({
+    where: { userId: admin.id, providerId: 'credential' }
+  });
+
+  if (existingAccount) {
+    await prisma.account.update({
+      where: { id: existingAccount.id },
+      data: { password: passwordHash }
+    });
+  } else {
+    await prisma.account.create({
+      data: {
+        id: randomUUID(),
+        issuer: 'local:credential',
+        accountId: admin.id,
+        providerId: 'credential',
+        userId: admin.id,
+        password: passwordHash
+      }
+    });
+  }
+
+  console.log(`Seeded admin: ${admin.email}`);
+}
+
+async function main() {
+  await seedAdmin();
+
+  const count = await prisma.ticket.count();
+  if (count === 0) {
+    await prisma.ticket.createMany({
+      data: [
+        {
+          title: 'Fix login bug',
+          description: 'Users cannot login with Google OAuth',
+          status: 'open',
+          priority: 'high'
+        },
+        {
+          title: 'Add dark mode',
+          description: 'Implement dark/light theme toggle',
+          status: 'in_progress',
+          priority: 'medium'
+        }
+      ]
+    });
+    console.log('Seeded 2 tickets');
+  } else {
+    console.log('Tickets already seeded, skipping');
+  }
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(() => prisma.$disconnect());
