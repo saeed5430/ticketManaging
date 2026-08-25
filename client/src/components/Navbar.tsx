@@ -1,3 +1,4 @@
+import { NavLink } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { Button } from '@/components/ui/button'
 
@@ -6,6 +7,11 @@ function getRoleLabel(role: string): string {
   if (role === 'agent') return 'کارشناس'
   return role
 }
+
+const navLinkClasses = ({ isActive }: { isActive: boolean }, size: string) =>
+  `no-underline transition-colors ${size} ${
+    isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+  }`
 
 export function Navbar() {
   const { session, signOut } = useAuth()
@@ -21,13 +27,13 @@ export function Navbar() {
 
   return (
     <nav className="flex items-center justify-between border-b border-border bg-card px-8 py-3">
-      <div className="flex items-center">
-        <a
-          href="/dashboard"
-          className="text-lg font-semibold text-foreground no-underline transition-colors hover:text-primary"
-        >
+      <div className="flex items-center gap-5">
+        <NavLink to="/dashboard" className={(props) => navLinkClasses(props, 'text-lg font-semibold')}>
           داشبورد تیکت‌ها
-        </a>
+        </NavLink>
+        <NavLink to="/users" className={(props) => navLinkClasses(props, 'text-sm font-medium')}>
+          کاربران
+        </NavLink>
       </div>
       <div className="flex items-center gap-3">
         <span className="text-sm text-muted-foreground">
