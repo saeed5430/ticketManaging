@@ -1,8 +1,11 @@
+import { useState } from 'react'
+import { Plus } from 'lucide-react'
 import { TicketForm } from '../components/TicketForm'
 import { TicketTable } from '../components/TicketTable'
 import { useTickets } from '../hooks/useTickets'
 import type { Ticket, CreateTicketInput, UpdateTicketInput } from '../types/ticket'
-import { useState } from 'react'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
 
 export function DashboardPage() {
   const { tickets, loading, error, createTicket, updateTicket, deleteTicket, refetch } = useTickets()
@@ -52,23 +55,26 @@ export function DashboardPage() {
   }
 
   return (
-    <div className="dashboard-page">
-      <main className="main">
+    <div className="flex-1">
+      <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-4 p-8">
         {error && (
-          <div className="error-message">
-            {error}
-            <button className="btn btn-secondary" style={{ marginRight: '1rem' }} onClick={refetch}>
-              تلاش مجدد
-            </button>
-          </div>
+          <Alert variant="destructive">
+            <AlertTitle>دریافت اطلاعات ناموفق بود</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+            <div>
+              <Button size="sm" variant="outline" onClick={refetch}>
+                تلاش مجدد
+              </Button>
+            </div>
+          </Alert>
         )}
 
-        {/* Show new-ticket button when form is hidden */}
         {!showForm && (
-          <div style={{ marginBottom: '1rem', display: 'flex', justifyContent: 'flex-end' }}>
-            <button className="btn btn-primary" onClick={handleNewTicket}>
-              + تیکت جدید
-            </button>
+          <div className="flex justify-end">
+            <Button onClick={handleNewTicket}>
+              <Plus data-icon="inline-start" />
+              تیکت جدید
+            </Button>
           </div>
         )}
 

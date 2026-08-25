@@ -1,4 +1,14 @@
 import type { Ticket } from '../types/ticket';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 
 interface TicketTableProps {
   tickets: Ticket[];
@@ -7,106 +17,110 @@ interface TicketTableProps {
   loading?: boolean;
 }
 
+const statusBadgeClasses: Record<Ticket['status'], string> = {
+  open: 'bg-blue-100 text-blue-800',
+  in_progress: 'bg-amber-100 text-amber-800',
+  closed: 'bg-emerald-100 text-emerald-800',
+};
+
+const priorityBadgeClasses: Record<Ticket['priority'], string> = {
+  low: 'bg-emerald-100 text-emerald-800',
+  medium: 'bg-amber-100 text-amber-800',
+  high: 'bg-red-200 text-red-800',
+  critical: 'bg-pink-100 text-pink-800',
+};
+
+function formatDate(dateString: string) {
+  return new Date(dateString).toLocaleDateString('fa-IR', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  });
+}
+
+function getStatusLabel(status: Ticket['status']) {
+  if (status === 'open') return 'باز'
+  if (status === 'in_progress') return 'در حال انجام'
+  if (status === 'closed') return 'بسته'
+  return status
+}
+
+function getPriorityLabel(priority: Ticket['priority']) {
+  if (priority === 'low') return 'کم'
+  if (priority === 'medium') return 'متوسط'
+  if (priority === 'high') return 'زیاد'
+  if (priority === 'critical') return 'بحرانی'
+  return priority
+}
+
 export function TicketTable({ tickets, onEdit, onDelete, loading }: TicketTableProps) {
   if (loading) {
-    return <div className="loading">در حال بارگذاری تیکت‌ها...</div>;
+    return (
+      <div className="rounded-xl border bg-card p-8 text-center text-muted-foreground">
+        در حال بارگذاری تیکت‌ها...
+      </div>
+    );
   }
 
   if (tickets.length === 0) {
     return (
-      <div className="empty-state">
+      <div className="rounded-xl border bg-card p-12 text-center text-muted-foreground">
         <p>هیچ تیکتی یافت نشد. اولین تیکت خود را ایجاد کنید!</p>
       </div>
     );
   }
 
-  const getStatusClass = (status: Ticket['status']) => `status-${status}`;
-  const getPriorityClass = (priority: Ticket['priority']) => `priority-${priority}`;
-
-  // Format date in Persian locale (fa-IR)
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('fa-IR', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
-  };
-
-  // Translate status/priority values to Persian for display
-  const getStatusLabel = (status: Ticket['status']) => {
-    if (status === 'open') return 'باز'
-    if (status === 'in_progress') return 'در حال انجام'
-    if (status === 'closed') return 'بسته'
-    return status
-  }
-
-  const getPriorityLabel = (priority: Ticket['priority']) => {
-    if (priority === 'low') return 'کم'
-    if (priority === 'medium') return 'متوسط'
-    if (priority === 'high') return 'زیاد'
-    if (priority === 'critical') return 'بحرانی'
-    return priority
-  }
-
   return (
-    <div className="tickets-list">
-      <table className="ticket-table">
-        <thead>
-          <tr>
-            <th>عنوان</th>
-            <th>وضعیت</th>
-            <th>اولویت</th>
-            <th>تاریخ ایجاد</th>
-            <th>آخرین بروزرسانی</th>
-            <th style={{ width: '120px' }}>عملیات</th>
-          </tr>
-        </thead>
-        <tbody>
+    <div className="overflow-hidden rounded-xl border bg-card">
+      <Table>
+        <TableHeader>
+          <TableRow className="hover:bg-muted/50">
+            <TableHead className="h-11 px-4 text-start font-semibold">عنوان</TableHead>
+            <TableHead className="h-11 px-4 text-start font-semibold">وضعیت</TableHead>
+            <TableHead className="h-11 px-4 text-start font-semibold">اولویت</TableHead>
+            <TableHead className="h-11 px-4 text-start font-semibold">تاریخ ایجاد</TableHead>
+            <TableHead className="h-11 px-4 text-start font-semibold">آخرین بروزرسانی</TableHead>
+            <TableHead className="h-11 w-[120px] px-4 text-start font-semibold">عملیات</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {tickets.map(ticket => (
-            <tr key={ticket.id}>
-              <td>
-                <strong>{ticket.title}</strong>
+            <TableRow key={ticket.id}>
+              <TableCell className="px-4 py-3 whitespace-normal">
+                <span className="font-semibold">{ticket.title}</span>
                 {ticket.description && (
-                  <p style={{ marginTop: '0.25rem', color: '#6b7280', fontSize: '0.875rem' }}>
+                  <p className="mt-1 text-sm text-muted-foreground">
                     {ticket.description.substring(0, 100)}
                     {ticket.description.length > 100 ? '...' : ''}
                   </p>
                 )}
-              </td>
-              <td>
-                <span className={`status-badge ${getStatusClass(ticket.status)}`}>
+              </TableCell>
+              <TableCell className="px-4 py-3">
+                <Badge className={statusBadgeClasses[ticket.status]}>
                   {getStatusLabel(ticket.status)}
-                </span>
-              </td>
-              <td>
-                <span className={`priority-badge ${getPriorityClass(ticket.priority)}`}>
+                </Badge>
+              </TableCell>
+              <TableCell className="px-4 py-3">
+                <Badge className={priorityBadgeClasses[ticket.priority]}>
                   {getPriorityLabel(ticket.priority)}
-                </span>
-              </td>
-              <td>{formatDate(ticket.createdAt)}</td>
-              <td>{formatDate(ticket.updatedAt)}</td>
-              <td>
-                <div className="action-buttons">
-                  <button
-                    className="btn btn-secondary"
-                    style={{ padding: '0.375rem 0.75rem', fontSize: '0.875rem' }}
-                    onClick={() => onEdit(ticket)}
-                  >
+                </Badge>
+              </TableCell>
+              <TableCell className="px-4 py-3">{formatDate(ticket.createdAt)}</TableCell>
+              <TableCell className="px-4 py-3">{formatDate(ticket.updatedAt)}</TableCell>
+              <TableCell className="px-4 py-3">
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" onClick={() => onEdit(ticket)}>
                     ویرایش
-                  </button>
-                  <button
-                    className="btn btn-danger"
-                    style={{ padding: '0.375rem 0.75rem', fontSize: '0.875rem' }}
-                    onClick={() => onDelete(ticket.id)}
-                  >
+                  </Button>
+                  <Button variant="destructive" size="sm" onClick={() => onDelete(ticket.id)}>
                     حذف
-                  </button>
+                  </Button>
                 </div>
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

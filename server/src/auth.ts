@@ -2,8 +2,14 @@ import { betterAuth } from 'better-auth';
 import { prismaAdapter } from '@better-auth/prisma-adapter';
 import { db } from './db.js';
 
+const isProd = process.env.NODE_ENV === 'production';
+
 export const auth = betterAuth({
-  trustedOrigins: [process.env.CLIENT_URL || 'http://localhost:5173'],
+  trustedOrigins: [
+    process.env.CLIENT_URL || 'http://localhost:5173',
+    // Vite bumps its dev port (5174, 5175, ...) when 5173 is already taken
+    ...(isProd ? [] : ['http://localhost:*', 'http://127.0.0.1:*']),
+  ],
   database: prismaAdapter(db, {
     provider: 'postgresql'
   }),

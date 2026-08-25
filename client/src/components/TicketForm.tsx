@@ -1,5 +1,23 @@
 import { useState, type FormEvent } from 'react';
 import type { CreateTicketInput, UpdateTicketInput } from '../types/ticket';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 interface BaseTicketFormProps {
   onCancel?: () => void;
@@ -18,7 +36,6 @@ interface UpdateTicketFormProps extends BaseTicketFormProps {
 
 type TicketFormProps = CreateTicketFormProps | UpdateTicketFormProps;
 
-// Build initial form data, merging defaults with existing ticket for edit mode
 function getInitialFormData(initialData?: UpdateTicketInput): CreateTicketInput | UpdateTicketInput {
   return {
     title: '',
@@ -34,8 +51,12 @@ export function TicketForm({ initialData, onSubmit, onCancel, submitting }: Tick
     getInitialFormData(initialData)
   );
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleSelectChange = (name: 'status' | 'priority', value: string) => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
@@ -45,78 +66,92 @@ export function TicketForm({ initialData, onSubmit, onCancel, submitting }: Tick
   };
 
   return (
-    <form className="ticket-form" onSubmit={handleSubmit}>
-      <h2>{initialData ? 'ویرایش تیکت' : 'ایجاد تیکت'}</h2>
+    <form onSubmit={handleSubmit}>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg font-semibold">
+            {initialData ? 'ویرایش تیکت' : 'ایجاد تیکت'}
+          </CardTitle>
+        </CardHeader>
 
-      <div className="form-group">
-        <label htmlFor="title">عنوان *</label>
-        <input
-          type="text"
-          id="title"
-          name="title"
-          value={formData.title}
-          onChange={handleChange}
-          required
-          maxLength={200}
-          placeholder="عنوان تیکت را وارد کنید"
-        />
-      </div>
+        <CardContent className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="title">عنوان *</Label>
+            <Input
+              id="title"
+              name="title"
+              value={formData.title}
+              onChange={handleChange}
+              required
+              maxLength={200}
+              placeholder="عنوان تیکت را وارد کنید"
+              className="h-10"
+            />
+          </div>
 
-      <div className="form-group">
-        <label htmlFor="description">توضیحات</label>
-        <textarea
-          id="description"
-          name="description"
-          value={formData.description || ''}
-          onChange={handleChange}
-          rows={4}
-          placeholder="توضیحات تیکت را وارد کنید"
-        />
-      </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="description">توضیحات</Label>
+            <Textarea
+              id="description"
+              name="description"
+              value={formData.description || ''}
+              onChange={handleChange}
+              rows={4}
+              placeholder="توضیحات تیکت را وارد کنید"
+            />
+          </div>
 
-      <div className="form-row">
-        <div className="form-group">
-          <label htmlFor="status">وضعیت *</label>
-          <select
-            id="status"
-            name="status"
-            value={formData.status}
-            onChange={handleChange}
-            required
-          >
-            <option value="open">باز</option>
-            <option value="in_progress">در حال انجام</option>
-            <option value="closed">بسته</option>
-          </select>
-        </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="status">وضعیت *</Label>
+              <Select
+                value={formData.status}
+                onValueChange={(value) => handleSelectChange('status', value)}
+                required
+              >
+                <SelectTrigger id="status" className="h-10 w-full">
+                  <SelectValue placeholder="وضعیت را انتخاب کنید" />
+                </SelectTrigger>
+                <SelectContent position="popper">
+                  <SelectItem value="open">باز</SelectItem>
+                  <SelectItem value="in_progress">در حال انجام</SelectItem>
+                  <SelectItem value="closed">بسته</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-        <div className="form-group">
-          <label htmlFor="priority">اولویت *</label>
-          <select
-            id="priority"
-            name="priority"
-            value={formData.priority}
-            onChange={handleChange}
-            required
-          >
-            <option value="low">کم</option>
-            <option value="medium">متوسط</option>
-            <option value="high">زیاد</option>
-            <option value="critical">بحرانی</option>
-          </select>
-        </div>
-      </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="priority">اولویت *</Label>
+              <Select
+                value={formData.priority}
+                onValueChange={(value) => handleSelectChange('priority', value)}
+                required
+              >
+                <SelectTrigger id="priority" className="h-10 w-full">
+                  <SelectValue placeholder="اولویت را انتخاب کنید" />
+                </SelectTrigger>
+                <SelectContent position="popper">
+                  <SelectItem value="low">کم</SelectItem>
+                  <SelectItem value="medium">متوسط</SelectItem>
+                  <SelectItem value="high">زیاد</SelectItem>
+                  <SelectItem value="critical">بحرانی</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </CardContent>
 
-      <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
-        {onCancel && (
-          <button type="button" className="btn btn-secondary" onClick={onCancel} disabled={submitting}>
-            انصراف
-          </button>
-        )}
-        <button type="submit" className="btn btn-primary" disabled={submitting}>
-          {submitting ? 'در حال ذخیره...' : initialData ? 'بروزرسانی' : 'ایجاد'}
-        </button>
-      </div>
+        <CardFooter className="flex justify-end gap-3 border-t-0 bg-transparent">
+          {onCancel && (
+            <Button type="button" variant="outline" onClick={onCancel} disabled={submitting}>
+              انصراف
+            </Button>
+          )}
+          <Button type="submit" disabled={submitting}>
+            {submitting ? 'در حال ذخیره...' : initialData ? 'بروزرسانی' : 'ایجاد'}
+          </Button>
+        </CardFooter>
+      </Card>
     </form>
   );
 }

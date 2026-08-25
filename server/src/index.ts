@@ -8,8 +8,14 @@ import { ticketsRouter } from './routes/tickets.js';
 const app: Application = express();
 const PORT = process.env.PORT || 3001;
 
+const isProd = process.env.NODE_ENV === 'production';
+
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  origin: [
+    process.env.CLIENT_URL || 'http://localhost:5173',
+    // Vite bumps its dev port (5174, 5175, ...) when 5173 is already taken
+    ...(isProd ? [] : [/^https?:\/\/(localhost|127\.0\.0\.1):\d+$/]),
+  ],
   credentials: true
 }));
 

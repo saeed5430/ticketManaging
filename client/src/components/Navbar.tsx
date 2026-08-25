@@ -1,6 +1,6 @@
 import { useAuth } from '../context/AuthContext'
+import { Button } from '@/components/ui/button'
 
-// Helper to translate role to Persian
 function getRoleLabel(role: string): string {
   if (role === 'admin') return 'مدیر'
   if (role === 'agent') return 'کارشناس'
@@ -20,19 +20,22 @@ export function Navbar() {
   }
 
   return (
-    <nav className="navbar">
-      <div className="navbar-left">
-        <a href="/dashboard" className="navbar-brand">
+    <nav className="flex items-center justify-between border-b border-border bg-card px-8 py-3">
+      <div className="flex items-center">
+        <a
+          href="/dashboard"
+          className="text-lg font-semibold text-foreground no-underline transition-colors hover:text-primary"
+        >
           داشبورد تیکت‌ها
         </a>
       </div>
-      <div className="navbar-right">
-        <span className="user-info">
+      <div className="flex items-center gap-3">
+        <span className="text-sm text-muted-foreground">
           ({getRoleLabel(session.user.role)})
         </span>
-        <button className="btn btn-outline" onClick={handleSignOut}>
+        <Button variant="outline" size="sm" onClick={handleSignOut}>
           خروج
-        </button>
+        </Button>
       </div>
     </nav>
   )
