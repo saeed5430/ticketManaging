@@ -208,9 +208,6 @@ export function LoginPage() {
         </CardContent>
       </Card>
 
-      <p className="text-center text-sm text-muted-foreground">
-        برای ورود از admin@admin.com / admin استفاده کنید
-      </p>
     </main>
   )
 }

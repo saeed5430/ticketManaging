@@ -10,12 +10,18 @@ const prisma = new PrismaClient({ adapter });
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL!;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD!;
 
+const MIN_ADMIN_PASSWORD_LENGTH = 12;
+
 async function seedAdmin() {
   if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
     throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD must be set in environment');
   }
 
-  const passwordHash = await hashPassword(ADMIN_PASSWORD);
+  if (ADMIN_PASSWORD.length < MIN_ADMIN_PASSWORD_LENGTH) {
+    throw new Error(
+      `ADMIN_PASSWORD must be at least ${MIN_ADMIN_PASSWORD_LENGTH} characters (got ${ADMIN_PASSWORD.length})`
+    );
+  }
 
   const admin = await prisma.user.upsert({
     where: { email: ADMIN_EMAIL },
@@ -34,11 +40,18 @@ async function seedAdmin() {
   });
 
   if (existingAccount) {
-    await prisma.account.update({
-      where: { id: existingAccount.id },
-      data: { password: passwordHash }
-    });
+    if (process.env.SEED_RESET_PASSWORD === 'true') {
+      const passwordHash = await hashPassword(ADMIN_PASSWORD);
+      await prisma.account.update({
+        where: { id: existingAccount.id },
+        data: { password: passwordHash }
+      });
+      console.log('Admin password was reset via SEED_RESET_PASSWORD');
+    } else {
+      console.log('Admin account already exists, password left unchanged');
+    }
   } else {
+    const passwordHash = await hashPassword(ADMIN_PASSWORD);
     await prisma.account.create({
       data: {
         id: randomUUID(),

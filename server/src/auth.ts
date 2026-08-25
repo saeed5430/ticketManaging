@@ -3,6 +3,11 @@ import { prismaAdapter } from '@better-auth/prisma-adapter';
 import { db } from './db.js';
 
 const isProd = process.env.NODE_ENV === 'production';
+const isTest = process.env.NODE_ENV === 'test';
+
+if (isProd && !process.env.CLIENT_URL) {
+  throw new Error('CLIENT_URL environment variable is required in production');
+}
 
 export const auth = betterAuth({
   trustedOrigins: [
@@ -16,6 +21,21 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     disableSignUp: true
+  },
+  advanced: {
+    useSecureCookies: isProd
+  },
+  rateLimit: {
+    enabled: !isTest,
+    window: 60,
+    max: 100,
+    storage: 'memory',
+    customRules: {
+      '/sign-in/email': {
+        window: 60,
+        max: 5
+      }
+    }
   },
   // Expose the existing Prisma `role` column on the session response.
   // input:false prevents clients from setting their own role.

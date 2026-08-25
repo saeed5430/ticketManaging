@@ -6,6 +6,9 @@ dist/
 build/
 *.tsbuildinfo
 
+# Generated code
+server/src/generated/
+
 # Environment files
 .env
 .env.local
@@ -29,3 +32,8 @@ yarn-error.log*
 
 # Test coverage
 coverage/
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/

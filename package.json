@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Fullstack TypeScript project with React and Express",
   "private": true,
+  "type": "module",
   "workspaces": [
     "client",
     "server"
@@ -16,10 +17,16 @@
     "build:client": "npm run build --workspace=client",
     "start": "npm run start --workspace=server",
     "lint": "npm run lint --workspaces",
-    "typecheck": "npm run typecheck --workspaces"
+    "typecheck": "npm run typecheck --workspaces",
+    "typecheck:e2e": "tsc --noEmit -p e2e",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
   },
   "devDependencies": {
+    "@playwright/test": "^1.62.1",
+    "@types/pg": "^8.23.1",
     "concurrently": "^8.2.2",
+    "pg": "^8.23.0",
     "typescript": "^5.9.2"
   },
   "engines": {

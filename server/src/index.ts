@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import express, { type Application, type Request, type Response, type NextFunction } from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
+import { rateLimit } from 'express-rate-limit';
 import { toNodeHandler } from 'better-auth/node';
 import { auth } from './auth.js';
 import { ticketsRouter } from './routes/tickets.js';
@@ -9,6 +11,9 @@ const app: Application = express();
 const PORT = process.env.PORT || 3001;
 
 const isProd = process.env.NODE_ENV === 'production';
+const isTest = process.env.NODE_ENV === 'test';
+
+app.use(helmet());
 
 app.use(cors({
   origin: [
@@ -27,7 +32,14 @@ app.get('/api/health', (_req: Request, res: Response) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-app.use('/api/tickets', ticketsRouter);
+const ticketsLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: 300,
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
+app.use('/api/tickets', ...(isTest ? [] : [ticketsLimiter]), ticketsRouter);
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({ error: 'Not found' });

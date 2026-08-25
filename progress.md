@@ -2,6 +2,22 @@
 
 Last updated: 2026-08-25
 
+## Security Hardening (2026-08-25, post-audit)
+
+Audit findings resolved:
+
+- [x] F-01 (Critical): `requireAuth` middleware on all `/api/tickets` routes — unauthenticated requests get 401
+- [x] F-02 (High): `requireRole` middleware; DELETE ticket = admin-only (403 for agent)
+- [x] F-03 (High): admin credential hint removed from LoginPage; seed enforces ≥12-char ADMIN_PASSWORD and only resets password with `SEED_RESET_PASSWORD=true`
+- [x] F-04 (Medium): better-auth rateLimit enabled in all envs (60s/100 req; sign-in 5/min); express-rate-limit on `/api/tickets` (300/min)
+- [x] F-05 (Medium): helmet security headers
+- [x] F-06 (Low): fail-fast when CLIENT_URL missing in production; Secure cookies forced in production
+- [x] F-07 (Low): generated Prisma client untracked + gitignored; server postinstall runs `prisma generate`
+- [x] F-08 (Info): zod tightened — description max 5000 chars, empty PATCH body rejected
+- [x] F-09 (Info): PATCH/DELETE distinguish Prisma P2025 (404) from real errors (logged + 500)
+- [x] F-10 (Info): shadcn moved to devDependencies. Prisma toolchain advisory (deepmerge-ts) NOT fixable without downgrade to v6 — awaiting upstream patch
+- [x] F-11 (Info): client api.ts redirects to /login on 401 (expired session)
+
 ## Implemented
 
 ### Backend

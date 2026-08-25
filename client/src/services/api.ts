@@ -13,6 +13,11 @@ async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
   });
 
   if (!response.ok) {
+    if (response.status === 401) {
+      window.location.href = '/login';
+      throw new Error('نشست شما منقضی شده است. لطفاً دوباره وارد شوید.');
+    }
+
     const error = await response.json().catch(() => ({ error: 'Request failed' }));
     throw new Error(error.error || `HTTP error ${response.status}`);
   }
