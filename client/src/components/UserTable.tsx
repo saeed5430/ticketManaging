@@ -1,5 +1,6 @@
 import type { User } from '../types/user';
 import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
   TableBody,
@@ -33,11 +34,42 @@ function formatDate(dateString: string) {
   });
 }
 
+const SKELETON_ROWS = 4;
+
+function TableSkeleton({ columns }: { columns: number }) {
+  return (
+    <>
+      {Array.from({ length: SKELETON_ROWS }).map((_, rowIndex) => (
+        <TableRow key={`skeleton-row-${rowIndex}`}>
+          {Array.from({ length: columns }).map((_, colIndex) => (
+            <TableCell key={`skeleton-${rowIndex}-${colIndex}`} className="px-4 py-3">
+              <Skeleton className="h-5 w-full max-w-[160px]" />
+            </TableCell>
+          ))}
+        </TableRow>
+      ))}
+    </>
+  );
+}
+
 export function UserTable({ users, loading }: UserTableProps) {
   if (loading) {
     return (
-      <div className="rounded-xl border bg-card p-8 text-center text-muted-foreground">
-        در حال بارگذاری کاربران...
+      <div className="overflow-hidden rounded-xl border bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-muted/50">
+              <TableHead className="h-11 px-4 text-start font-semibold">نام</TableHead>
+              <TableHead className="h-11 px-4 text-start font-semibold">ایمیل</TableHead>
+              <TableHead className="h-11 px-4 text-start font-semibold">نقش</TableHead>
+              <TableHead className="h-11 px-4 text-start font-semibold">وضعیت تایید</TableHead>
+              <TableHead className="h-11 px-4 text-start font-semibold">تاریخ عضویت</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableSkeleton columns={5} />
+          </TableBody>
+        </Table>
       </div>
     );
   }

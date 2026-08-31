@@ -1,6 +1,7 @@
 import type { Ticket } from '../types/ticket';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
   TableBody,
@@ -53,11 +54,43 @@ function getPriorityLabel(priority: Ticket['priority']) {
   return priority
 }
 
+const SKELETON_ROWS = 4;
+
+function TableSkeleton({ columns }: { columns: number }) {
+  return (
+    <>
+      {Array.from({ length: SKELETON_ROWS }).map((_, rowIndex) => (
+        <TableRow key={`skeleton-row-${rowIndex}`}>
+          {Array.from({ length: columns }).map((_, colIndex) => (
+            <TableCell key={`skeleton-${rowIndex}-${colIndex}`} className="px-4 py-3">
+              <Skeleton className="h-5 w-full max-w-[160px]" />
+            </TableCell>
+          ))}
+        </TableRow>
+      ))}
+    </>
+  );
+}
+
 export function TicketTable({ tickets, onEdit, onDelete, loading }: TicketTableProps) {
   if (loading) {
     return (
-      <div className="rounded-xl border bg-card p-8 text-center text-muted-foreground">
-        در حال بارگذاری تیکت‌ها...
+      <div className="overflow-hidden rounded-xl border bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-muted/50">
+              <TableHead className="h-11 px-4 text-start font-semibold">عنوان</TableHead>
+              <TableHead className="h-11 px-4 text-start font-semibold">وضعیت</TableHead>
+              <TableHead className="h-11 px-4 text-start font-semibold">اولویت</TableHead>
+              <TableHead className="h-11 px-4 text-start font-semibold">تاریخ ایجاد</TableHead>
+              <TableHead className="h-11 px-4 text-start font-semibold">آخرین بروزرسانی</TableHead>
+              <TableHead className="h-11 w-[120px] px-4 text-start font-semibold">عملیات</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableSkeleton columns={6} />
+          </TableBody>
+        </Table>
       </div>
     );
   }

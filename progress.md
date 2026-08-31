@@ -6,6 +6,7 @@ Last updated: 2026-08-31
 
 - [x] Axios replaces raw `fetch` for all API calls (`client/src/services/api.ts`): shared instance, `request()` helper keeps 401→`/login` redirect, `{ error }` extraction, 204 handling
 - [x] TanStack Query v5 (`@tanstack/react-query`): `QueryClientProvider` in `main.tsx`; `useTickets` uses `useQuery(['tickets'])` + `useMutation`s with `setQueryData` cache updates; `useUsers` uses `useQuery(['users'])` with `enabled: isAdmin`
+- [x] Skeleton loading: shadcn `skeleton` component; `TicketTable`/`UserTable` render table-shaped skeletons (4 rows) while their queries load
 
 ## Users Management (2026-08-31)
 
