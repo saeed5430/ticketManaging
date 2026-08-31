@@ -32,12 +32,14 @@
 
 - TypeScript everywhere; shared types in `client/src/types/`.
 - Server routes validate input with zod before touching Prisma.
-- React state pattern: pages compose hooks (`useAuth`, `useTickets`) and dumb-ish presentational components.
+- Server state via **TanStack Query**: `useQuery`/`useMutation` in hooks (`useTickets`, `useUsers`); mutations update the cache with `setQueryData` (or `invalidateQueries`). All HTTP goes through **axios** — the shared instance + `request()` helper in `client/src/services/api.ts` (401 → redirect to `/login`, error extraction from `{ error }`, 204 → undefined). Never use raw `fetch` for API calls.
+- React state pattern: pages compose hooks (`useAuth`, `useTickets`, `useUsers`) and dumb-ish presentational components.
 - Comments: minimal; existing code keeps short explanatory comments for non-obvious logic (error mapping, better-auth behavior).
 - Scripts: root `npm run dev|build|typecheck` fans out to workspaces. Server DB tasks run inside `server/`.
 
 ## Verification Checklist (before finishing UI/API changes)
 
-1. `npm run typecheck` (client) passes
+1. `npm run typecheck` (all workspaces) passes
 2. `npm run build` (client) passes
-3. Manual check: RTL layout intact, Vazirmatn rendering, Persian digits/dates correct
+3. `npm run test:e2e` passes (Playwright: `e2e/login-page.spec.ts`, `e2e/auth-flows.spec.ts`)
+4. Manual check: RTL layout intact, Vazirmatn rendering, Persian digits/dates correct

@@ -15,9 +15,11 @@ Related planning docs: [project-scope.md](./project-scope.md) · [techstack.md](
 
 - Fullstack TypeScript monorepo (npm workspaces): `client` + `server`
 - Frontend: React 19 + Vite 6 + Tailwind CSS v4 + shadcn/ui (Nova preset, neutral base)
+- Data layer: **TanStack Query** for server state + **Axios** HTTP client (`client/src/services/api.ts`)
 - Backend: Express 5 + Prisma 7 (PostgreSQL) + better-auth (session-based)
 - UI language: Persian (fa) — RTL layout, `Vazirmatn` font applied globally
 - Dev ports: client `5173` (proxies `/api` → server `3001`)
+- E2E: Playwright (`npm run test:e2e`), 53 tests green; test DB `helpdesk_test`, API :3100 / app :5177
 - Seed admin: `admin@admin.com` / `admin`
 
 ## Commands
@@ -26,6 +28,7 @@ Related planning docs: [project-scope.md](./project-scope.md) · [techstack.md](
 npm run dev          # run server + client concurrently (root)
 npm run build        # build all workspaces
 npm run typecheck    # tsc --noEmit in all workspaces
+npm run test:e2e     # Playwright E2E suite (auto-starts api + client web servers)
 
 # database (inside server/)
 npm run db:migrate   # prisma migrate dev

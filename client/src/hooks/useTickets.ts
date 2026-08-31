@@ -1,54 +1,43 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../services/api';
 import type { Ticket, CreateTicketInput, UpdateTicketInput } from '../types/ticket';
 
-// Hook for managing ticket API state in React.
+// Hook for managing ticket API state via TanStack Query.
 export function useTickets() {
-  const [tickets, setTickets] = useState<Ticket[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
-  const fetchTickets = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await api.getTickets();
-      setTickets(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'دریافت تیکت‌ها با خطا مواجه شد');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const ticketsQuery = useQuery({
+    queryKey: ['tickets'],
+    queryFn: api.getTickets
+  });
 
-  useEffect(() => {
-    fetchTickets();
-  }, [fetchTickets]);
-
-  const createTicket = async (data: CreateTicketInput): Promise<Ticket> => {
-    const newTicket = await api.createTicket(data);
-    setTickets(prev => [newTicket, ...prev]);
-    return newTicket;
+  const applyTicketList = (updater: (old: Ticket[]) => Ticket[]) => {
+    queryClient.setQueryData<Ticket[]>(['tickets'], (old) => (old ? updater(old) : old));
   };
 
-  const updateTicket = async (id: string, data: UpdateTicketInput): Promise<Ticket> => {
-    const updatedTicket = await api.updateTicket(id, data);
-    setTickets(prev => prev.map(t => t.id === id ? updatedTicket : t));
-    return updatedTicket;
-  };
+  const createMutation = useMutation({
+    mutationFn: (data: CreateTicketInput) => api.createTicket(data),
+    onSuccess: (newTicket) => applyTicketList((old) => [newTicket, ...old])
+  });
 
-  const deleteTicket = async (id: string): Promise<void> => {
-    await api.deleteTicket(id);
-    setTickets(prev => prev.filter(t => t.id !== id));
-  };
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateTicketInput }) => api.updateTicket(id, data),
+    onSuccess: (updatedTicket) =>
+      applyTicketList((old) => old.map((t) => (t.id === updatedTicket.id ? updatedTicket : t)))
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => api.deleteTicket(id),
+    onSuccess: (_data, id) => applyTicketList((old) => old.filter((t) => t.id !== id))
+  });
 
   return {
-    tickets,
-    loading,
-    error,
-    refetch: fetchTickets,
-    createTicket,
-    updateTicket,
-    deleteTicket
+    tickets: ticketsQuery.data ?? [],
+    loading: ticketsQuery.isPending,
+    error: ticketsQuery.error instanceof Error ? ticketsQuery.error.message : null,
+    refetch: ticketsQuery.refetch,
+    createTicket: (data: CreateTicketInput) => createMutation.mutateAsync(data),
+    updateTicket: (id: string, data: UpdateTicketInput) => updateMutation.mutateAsync({ id, data }),
+    deleteTicket: (id: string) => deleteMutation.mutateAsync(id)
   };
 }

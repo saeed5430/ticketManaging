@@ -1,6 +1,22 @@
 # Progress
 
-Last updated: 2026-08-25
+Last updated: 2026-08-31
+
+## Data Layer (2026-08-31)
+
+- [x] Axios replaces raw `fetch` for all API calls (`client/src/services/api.ts`): shared instance, `request()` helper keeps 401→`/login` redirect, `{ error }` extraction, 204 handling
+- [x] TanStack Query v5 (`@tanstack/react-query`): `QueryClientProvider` in `main.tsx`; `useTickets` uses `useQuery(['tickets'])` + `useMutation`s with `setQueryData` cache updates; `useUsers` uses `useQuery(['users'])` with `enabled: isAdmin`
+
+## Users Management (2026-08-31)
+
+- [x] `GET /api/users` (admin only: `requireAuth` + `requireRole('admin')`), returns id/name/email/role/emailVerified/image/createdAt
+- [x] `UsersPage` with `UserTable` (name, email, role badge, verified, join date — Persian labels/dates); role-gated UI, agents see access-denied message
+- [x] Back button → `/dashboard` (cursor-pointer, outline style)
+
+## E2E Testing (2026-08-31)
+
+- [x] Playwright suite (`npm run test:e2e`): 53 tests covering login page (render, validation matrix, error clearing, a11y, keyboard/submitting state) and auth flows (sign-in/out, sessions, route guards, network fault injection, security edge cases) — all green
+- [x] Global setup provisions `helpdesk_test` DB + seeds admin (`e2e-admin@test.local`)
 
 ## Security Hardening (2026-08-25, post-audit)
 
@@ -43,10 +59,11 @@ Audit findings resolved:
 
 - [ ] AI features from project-scope.md: email ingestion (Gmail), auto ticket creation from emails, AI classification/prioritization/summarization, knowledge retrieval, response generation, human handoff
 - [ ] Admin management screens (AI agents, models, knowledge base)
-- [ ] Role-based access control in API (currently role exists but endpoints don't check it)
+- [x] Role-based access control in API (`requireRole` middleware; DELETE ticket and GET users are admin-only)
+- [ ] User CRUD (create/edit/delete agents) — currently users list is read-only
 - [ ] Ticket detail view / pagination / search & filters
 - [ ] Dark mode toggle (variables exist, no switcher yet)
-- [ ] Tests (none currently)
+- [x] E2E tests (Playwright, 53 passing) — unit tests still missing
 - [ ] Lint setup: eslint scripts exist in package.json but eslint is not installed
 - [ ] Docker containerization
 

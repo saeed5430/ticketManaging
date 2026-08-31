@@ -1,61 +1,73 @@
+import axios, { type AxiosResponse } from 'axios';
 import type { Ticket, CreateTicketInput, UpdateTicketInput } from '../types/ticket';
+import type { User } from '../types/user';
 
 const API_BASE = '/api';
-//input: a api url like: /api/ticket/1 + header
-//output: a promise of a response
-async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...options?.headers
-    },
-    ...options
-  });
 
-  if (!response.ok) {
-    if (response.status === 401) {
+//input: a base url + default headers
+//output: a shared axios instance for all api calls
+const http = axios.create({
+  baseURL: API_BASE,
+  headers: {
+    'Content-Type': 'application/json'
+  }
+});
+
+//input: an axios error from a failed api call
+//output: a message string for the UI
+function getErrorMessage(err: unknown): string {
+  if (axios.isAxiosError(err)) {
+    const data = err.response?.data as { error?: unknown } | undefined;
+    const msg = data?.error;
+    if (typeof msg === 'string' && msg) return msg;
+    if (msg != null) return JSON.stringify(msg);
+    if (err.response) return `HTTP error ${err.response.status}`;
+    return err.message;
+  }
+  return 'Request failed';
+}
+
+//input: a request thunk
+//output: a promise of the response data (undefined for 204)
+async function request<T>(run: () => Promise<AxiosResponse<T>>): Promise<T> {
+  try {
+    const response = await run();
+    if (response.status === 204) {
+      return undefined as T;
+    }
+    return response.data;
+  } catch (err) {
+    if (axios.isAxiosError(err) && err.response?.status === 401) {
       window.location.href = '/login';
       throw new Error('نشست شما منقضی شده است. لطفاً دوباره وارد شوید.');
     }
-
-    const error = await response.json().catch(() => ({ error: 'Request failed' }));
-    throw new Error(error.error || `HTTP error ${response.status}`);
+    throw new Error(getErrorMessage(err));
   }
-
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
-  return response.json();
 }
 
 // defind apis with the routes
 export const api = {
-  async getTickets(): Promise<Ticket[]> {
-    return fetchJson<Ticket[]>(`${API_BASE}/tickets`);
+  getTickets(): Promise<Ticket[]> {
+    return request<Ticket[]>(() => http.get('/tickets'));
   },
 
-  async getTicket(id: string): Promise<Ticket> {
-    return fetchJson<Ticket>(`${API_BASE}/tickets/${id}`);
+  getTicket(id: string): Promise<Ticket> {
+    return request<Ticket>(() => http.get(`/tickets/${id}`));
   },
 
-  async createTicket(data: CreateTicketInput): Promise<Ticket> {
-    return fetchJson<Ticket>(`${API_BASE}/tickets`, {
-      method: 'POST',
-      body: JSON.stringify(data)
-    });
+  createTicket(data: CreateTicketInput): Promise<Ticket> {
+    return request<Ticket>(() => http.post('/tickets', data));
   },
 
-  async updateTicket(id: string, data: UpdateTicketInput): Promise<Ticket> {
-    return fetchJson<Ticket>(`${API_BASE}/tickets/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify(data)
-    });
+  updateTicket(id: string, data: UpdateTicketInput): Promise<Ticket> {
+    return request<Ticket>(() => http.patch(`/tickets/${id}`, data));
   },
 
-  async deleteTicket(id: string): Promise<void> {
-    return fetchJson<void>(`${API_BASE}/tickets/${id}`, {
-      method: 'DELETE'
-    });
+  deleteTicket(id: string): Promise<void> {
+    return request<void>(() => http.delete(`/tickets/${id}`));
+  },
+
+  getUsers(): Promise<User[]> {
+    return request<User[]>(() => http.get('/users'));
   }
 };

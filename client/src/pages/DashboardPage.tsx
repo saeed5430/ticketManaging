@@ -62,7 +62,7 @@ export function DashboardPage() {
             <AlertTitle>دریافت اطلاعات ناموفق بود</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
             <div>
-              <Button size="sm" variant="outline" onClick={refetch}>
+              <Button size="sm" variant="outline" onClick={() => refetch()}>
                 تلاش مجدد
               </Button>
             </div>

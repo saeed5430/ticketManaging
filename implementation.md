@@ -23,9 +23,9 @@ Add route protection and middleware
 
 User Management
 
-Build admin CRUD operations for agents
+Build admin CRUD operations for agents (list implemented 2026-08-31 — read-only, admin-only GET /api/users; create/edit/delete pending)
 
-Implement role-based access control (RBAC)
+Implement role-based access control (RBAC) (partially done — requireRole middleware protects DELETE /api/tickets and GET /api/users)
 
 Ticket CRUD
 

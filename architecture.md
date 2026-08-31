@@ -8,7 +8,7 @@ Two-workspace monorepo. The React client talks to an Express API over `/api` (pr
 ┌─────────────┐   /api/* (Vite proxy, port 5173→3001)   ┌──────────────────┐
 │   client    │ ───────────────────────────────────────▶ │      server      │
 │ React 19    │ ◀───────────────── JSON ──────────────── │ Express 5        │
-│ Vite 6      │                                          │ better-auth      │
+│ Vite 6      │   axios + TanStack Query                 │ better-auth      │
 │ Tailwind v4 │                                          │ Prisma 7 → PG    │
 └─────────────┘                                          └──────────────────┘
 ```
@@ -28,14 +28,20 @@ Two-workspace monorepo. The React client talks to an Express API over `/api` (pr
 
 ### Tickets CRUD
 
-1. Components use `useTickets()` hook → `services/api.ts` fetch wrapper.
+1. Components use `useTickets()` hook — TanStack Query (`useQuery` + `useMutation`) over the axios instance in `services/api.ts`.
 2. Endpoints (all under `/api/tickets`, validated with zod in `routes/tickets.ts`):
    - `GET /api/tickets` — list
    - `GET /api/tickets/:id`
    - `POST /api/tickets` — create
    - `PATCH /api/tickets/:id` — partial update
-   - `DELETE /api/tickets/:id` — delete (204)
-3. Hook keeps local state consistent after each mutation (prepend on create, replace on update, filter on delete).
+   - `DELETE /api/tickets/:id` — delete (204, admin only)
+3. Mutations keep the cache consistent via `setQueryData` (prepend on create, replace on update, filter on delete); `refetch` re-runs the query.
+
+### Users (admin only)
+
+1. `useUsers()` — `useQuery(['users'])` with `enabled: isAdmin && !authLoading` (agents never fire the request).
+2. `GET /api/users` (`routes/users.ts`) is guarded by `requireAuth` + `requireRole('admin')` — agents get 403.
+3. `UsersPage` gates the UI on `session.user.role === 'admin'` (defense in depth); agents see an access-denied message, admins see `UserTable` + a back button to `/dashboard`.
 
 ## Data Model (Prisma)
 
@@ -48,7 +54,7 @@ Two-workspace monorepo. The React client talks to an Express API over `/api` (pr
 ## Error Handling
 
 - Server: zod validation errors → 400 with `{ error }`; global error middleware → 500 `{ error }`; unknown routes → 404.
-- Client: `fetchJson` throws on non-OK responses using server's `error` message; LoginPage maps raw messages to friendly Persian text (invalid credentials / rate limit / network).
+- Client: the axios `request()` helper in `services/api.ts` throws on non-OK responses using the server's `error` message and redirects to `/login` on 401; LoginPage maps raw messages to friendly Persian text (invalid credentials / rate limit / network).
 
 ## Environment
 

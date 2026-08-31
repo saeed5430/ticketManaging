@@ -6,6 +6,8 @@
 * **Tailwind CSS**
 * **React Router**
 * **React Hook Form**
+* **TanStack Query** — server-state management (queries + mutations)
+* **Axios** — HTTP client for `/api` calls (`client/src/services/api.ts`)
 
 
 ## Backend

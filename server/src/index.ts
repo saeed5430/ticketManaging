@@ -6,6 +6,7 @@ import { rateLimit } from 'express-rate-limit';
 import { toNodeHandler } from 'better-auth/node';
 import { auth } from './auth.js';
 import { ticketsRouter } from './routes/tickets.js';
+import { usersRouter } from './routes/users.js';
 
 const app: Application = express();
 const PORT = process.env.PORT || 3001;
@@ -40,6 +41,7 @@ const ticketsLimiter = rateLimit({
 });
 
 app.use('/api/tickets', ...(isTest ? [] : [ticketsLimiter]), ticketsRouter);
+app.use('/api/users', usersRouter);
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({ error: 'Not found' });
