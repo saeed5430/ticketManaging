@@ -19,6 +19,7 @@ server/src/generated/
 .idea/
 *.swp
 *.swo
+opencode.json
 
 # OS
 .DS_Store

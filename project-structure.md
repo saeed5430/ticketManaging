@@ -28,6 +28,7 @@ ticketManaging/
 │       │   ├── TicketForm.tsx # Create/edit ticket form (Card/Input/Textarea/Select)
 │       │   ├── TicketTable.tsx# Tickets list (Table + Badge)
 │       │   ├── UserTable.tsx  # Users list (Table + Badge) — admin only
+│       │   │   └── UserTable.test.tsx # Vitest + RTL component tests (4)
 │       │   └── ui/            # shadcn components (generated — do not hand-edit heavily)
 │       │       ├── alert.tsx  ├── badge.tsx   ├── button.tsx  ├── card.tsx
 │       │       ├── input.tsx  ├── label.tsx   ├── select.tsx  ├── table.tsx
@@ -44,10 +45,13 @@ ticketManaging/
 │       │   ├── LoginPage.tsx  # Login card (react-hook-form + shadcn)
 │       │   ├── DashboardPage.tsx # Ticket management screen
 │       │   └── UsersPage.tsx  # Users management screen (admin only, back button → /dashboard)
+│       │       └── UsersPage.test.tsx # Vitest + RTL component tests (8)
 │       ├── routes/
 │       │   └── ProtectedRoute.tsx # Redirects to /login when no session
 │       ├── services/
 │       │   └── api.ts         # axios instance + request helper for /api/tickets, /api/users
+│       ├── test/
+│       │   └── setup.ts       # Vitest setup: jest-dom matchers, auto cleanup
 │       └── types/
 │           ├── ticket.ts      # Ticket, CreateTicketInput, UpdateTicketInput
 │           └── user.ts        # User

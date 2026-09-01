@@ -64,7 +64,9 @@ Audit findings resolved:
 - [ ] User CRUD (create/edit/delete agents) — currently users list is read-only
 - [ ] Ticket detail view / pagination / search & filters
 - [ ] Dark mode toggle (variables exist, no switcher yet)
-- [x] E2E tests (Playwright, 53 passing) — unit tests still missing
+- [x] E2E tests (Playwright, 53 passing)
+- [x] Component tests (Vitest + React Testing Library, jsdom): `UserTable` (4 tests) + `UsersPage` (8 tests: role gating, error/retry, skeleton, back button) — `npm run test`
+- [ ] Unit tests for remaining components/pages (tickets, login, navbar)
 - [ ] Lint setup: eslint scripts exist in package.json but eslint is not installed
 - [ ] Docker containerization
 

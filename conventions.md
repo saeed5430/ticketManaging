@@ -41,5 +41,13 @@
 
 1. `npm run typecheck` (all workspaces) passes
 2. `npm run build` (client) passes
-3. `npm run test:e2e` passes (Playwright: `e2e/login-page.spec.ts`, `e2e/auth-flows.spec.ts`)
-4. Manual check: RTL layout intact, Vazirmatn rendering, Persian digits/dates correct
+3. `npm run test` passes (Vitest + React Testing Library component tests, colocated `*.test.tsx`)
+4. `npm run test:e2e` passes (Playwright: `e2e/login-page.spec.ts`, `e2e/auth-flows.spec.ts`)
+5. Manual check: RTL layout intact, Vazirmatn rendering, Persian digits/dates correct
+
+## Component Testing (Vitest + RTL)
+
+- Runner: Vitest 4 configured inside `client/vite.config.ts` (jsdom, `globals: true`, threads pool); setup in `client/src/test/setup.ts` (jest-dom matchers + auto cleanup).
+- Tests are colocated with components: `Foo.test.tsx` next to `Foo.tsx`.
+- Mock module boundaries with `vi.mock` (e.g. `../services/api`, `../context/AuthContext`), use real TanStack Query with a fresh `QueryClient({ defaultOptions: { queries: { retry: false } } })` per test.
+- Prefer role-based queries (`getByRole('cell'/'columnheader'/'button', { name: '... Persian text ...' })`); Persian labels are asserted verbatim.
