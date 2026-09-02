@@ -25,21 +25,25 @@ export function Navbar() {
     return null
   }
 
+  const isAdmin = session.user.role === 'admin'
+
   return (
     <nav className="flex items-center justify-between border-b border-border bg-card px-8 py-3">
       <div className="flex items-center gap-5">
         <NavLink to="/dashboard" className={(props) => navLinkClasses(props, 'text-lg font-semibold')}>
           داشبورد تیکت‌ها
         </NavLink>
-        <NavLink to="/users" className={(props) => navLinkClasses(props, 'text-sm font-medium')}>
-          کاربران
-        </NavLink>
+        {isAdmin && (
+          <NavLink to="/users" className={(props) => navLinkClasses(props, 'text-sm font-medium')}>
+            کاربران
+          </NavLink>
+        )}
       </div>
       <div className="flex items-center gap-3">
         <span className="text-sm text-muted-foreground">
-          ({getRoleLabel(session.user.role)})
+          {session.user.name} ({getRoleLabel(session.user.role)})
         </span>
-        <Button variant="outline" size="sm" onClick={handleSignOut}>
+        <Button variant="outline" size="sm" onClick={handleSignOut} className="cursor-pointer">
           خروج
         </Button>
       </div>

@@ -1,6 +1,6 @@
 import axios, { type AxiosResponse } from 'axios';
 import type { Ticket, CreateTicketInput, UpdateTicketInput } from '../types/ticket';
-import type { User } from '../types/user';
+import type { User, CreateUserInput, UpdateUserInput } from '../types/user';
 
 const API_BASE = '/api';
 
@@ -69,5 +69,17 @@ export const api = {
 
   getUsers(): Promise<User[]> {
     return request<User[]>(() => http.get('/users'));
+  },
+
+  createUser(data: CreateUserInput): Promise<User> {
+    return request<User>(() => http.post('/users', data));
+  },
+
+  updateUser(id: string, data: UpdateUserInput): Promise<User> {
+    return request<User>(() => http.patch(`/users/${id}`, data));
+  },
+
+  deleteUser(id: string): Promise<void> {
+    return request<void>(() => http.delete(`/users/${id}`));
   }
 };

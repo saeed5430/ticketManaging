@@ -56,6 +56,13 @@ Two-workspace monorepo. The React client talks to an Express API over `/api` (pr
 - Server: zod validation errors → 400 with `{ error }`; global error middleware → 500 `{ error }`; unknown routes → 404.
 - Client: the axios `request()` helper in `services/api.ts` throws on non-OK responses using the server's `error` message and redirects to `/login` on 401; LoginPage maps raw messages to friendly Persian text (invalid credentials / rate limit / network).
 
+## Testing
+
+Two layers, both green in CI-able fashion:
+
+- **Component tests** (`npm run test`): Vitest 4 + React Testing Library + jsdom, configured in `client/vite.config.ts` (jsdom, threads pool) with setup in `client/src/test/setup.ts`. Specs are colocated (`UserTable.test.tsx`, `UsersPage.test.tsx`). Module boundaries are mocked with `vi.mock` (`services/api`, `context/AuthContext`, `react-router-dom`'s `useNavigate`); TanStack Query runs for real against a fresh `QueryClient` (retry off) per test. Covers user list: role gating (agents never fetch), error/retry, skeletons, empty state, back navigation.
+- **E2E tests** (`npm run test:e2e`): Playwright, config at repo root `playwright.config.ts` — auto-starts API (:3100, NODE_ENV=test) + Vite (:5177) and provisions a `helpdesk_test` database via `e2e/global-setup.ts`. 53 scenarios over the login page (validation matrix, a11y, keyboard, fault injection via `page.route`) and auth flows (sign-in/out, sessions, guards, security edge cases).
+
 ## Environment
 
 - `server/.env`: `DATABASE_URL`, `PORT` (default 3001), `CLIENT_URL`, better-auth secret vars.

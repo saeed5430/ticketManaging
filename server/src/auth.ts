@@ -1,4 +1,5 @@
 import { betterAuth } from 'better-auth';
+import { APIError } from 'better-auth/api';
 import { prismaAdapter } from '@better-auth/prisma-adapter';
 import { db } from './db.js';
 
@@ -46,6 +47,26 @@ export const auth = betterAuth({
         required: false,
         defaultValue: 'agent',
         input: false
+      }
+    }
+  },
+  // Soft-deleted users must not be able to sign in again.
+  databaseHooks: {
+    session: {
+      create: {
+        before: async (session) => {
+          const user = await db.user.findUnique({
+            where: { id: session.userId },
+            select: { deletedAt: true }
+          });
+          if (user?.deletedAt) {
+            throw APIError.from('FORBIDDEN', {
+              message: 'This account has been deleted',
+              code: 'ACCOUNT_DELETED'
+            });
+          }
+          return { data: session };
+        }
       }
     }
   }

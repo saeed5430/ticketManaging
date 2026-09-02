@@ -30,6 +30,9 @@ model User {
   emailVerified Boolean   @default(false)
   image         String?
   role          Role      @default(agent)
+  // Soft delete: set when the user is deleted; non-null users are hidden and
+  // blocked from signing in.
+  deletedAt     DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   sessions      Session[]

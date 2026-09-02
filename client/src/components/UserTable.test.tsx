@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { UserTable } from './UserTable';
 import type { User } from '../types/user';
 
@@ -62,7 +63,44 @@ describe('UserTable', () => {
 
     expect(screen.getByRole('table')).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'ایمیل' })).toBeInTheDocument();
-    expect(container.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(4 * 5);
+    expect(screen.getByRole('columnheader', { name: 'عملیات' })).toBeInTheDocument();
+    expect(container.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(4 * 6);
     expect(screen.queryByText('هیچ کاربری یافت نشد.')).not.toBeInTheDocument();
+  });
+
+  it('renders a pencil edit button per row and calls onEdit with that user', async () => {
+    const user = userEvent.setup();
+    const onEdit = vi.fn();
+    render(<UserTable users={[admin, agent]} onEdit={onEdit} />);
+
+    const adminRow = screen.getByText(admin.email).closest('tr')!;
+    const editButton = within(adminRow).getByRole('button', { name: `ویرایش ${admin.name}` });
+    expect(editButton).toBeInTheDocument();
+
+    await user.click(editButton);
+    expect(onEdit).toHaveBeenCalledWith(admin);
+  });
+
+  it('shows a delete button only for agents and calls onDelete with that user', async () => {
+    const user = userEvent.setup();
+    const onDelete = vi.fn();
+    render(<UserTable users={[admin, agent]} onDelete={onDelete} />);
+
+    const adminRow = screen.getByText(admin.email).closest('tr')!;
+    expect(within(adminRow).queryByRole('button', { name: /حذف/ })).not.toBeInTheDocument();
+
+    const agentRow = screen.getByText(agent.email).closest('tr')!;
+    const deleteButton = within(agentRow).getByRole('button', { name: `حذف ${agent.email}` });
+    await user.click(deleteButton);
+
+    expect(onDelete).toHaveBeenCalledWith(agent);
+  });
+
+  it('shows a spinner and disables the row actions while the user is being deleted', () => {
+    render(<UserTable users={[agent]} onDelete={vi.fn()} deletingId={agent.id} />);
+
+    const row = screen.getByText(agent.email).closest('tr')!;
+    expect(within(row).getByRole('button', { name: `حذف ${agent.email}` })).toBeDisabled();
+    expect(within(row).getByRole('button', { name: `ویرایش ${agent.email}` })).toBeDisabled();
   });
 });

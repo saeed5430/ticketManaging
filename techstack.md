@@ -26,6 +26,12 @@
 
 * **Session-based Authentication**
 
+## Testing
+
+* **Playwright** — E2E tests (`npm run test:e2e`, specs in `e2e/`)
+* **Vitest + React Testing Library** — component tests (`npm run test`, colocated `*.test.tsx` in client)
+* **jsdom** — DOM environment for component tests
+
 ## AI
 
 * **LLM API**

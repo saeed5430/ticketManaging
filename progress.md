@@ -1,6 +1,35 @@
 # Progress
 
-Last updated: 2026-08-31
+Last updated: 2026-09-01
+
+## User Soft Delete (2026-09-01)
+
+- [x] Prisma: `deletedAt DateTime?` on User (migration `20260901185928_add_user_soft_delete`)
+- [x] `DELETE /api/users/:id` (admin only, agents only): soft-delete (stamps `deletedAt`) + revokes all user sessions in a transaction; admin targets → 403, already-deleted → 409, unknown → 404
+- [x] `GET /api/users` excludes soft-deleted users
+- [x] better-auth `databaseHooks.session.create.before`: soft-deleted users cannot sign in again (`APIError.from('FORBIDDEN')`, code `ACCOUNT_DELETED`); LoginPage maps it to «حساب کاربری شما حذف شده است.»
+- [x] `DeleteUserDialog` (confirm) + `UserDeletedDialog` (post-delete notice: «کاربر حذف شد…»); `UserTable` trash button on agent rows only (spinner while deleting, actions disabled), server errors shown inside confirm dialog
+- [x] Deleted agent's live session → 401 on next request → client redirects to /login
+- [x] Component tests: 50 total green; verified E2E in browser (two contexts): agent bounced to /login after delete, cannot re-sign-in, notice dialog correct
+
+## User Editing + Navbar Polish (2026-09-01)
+
+- [x] `PATCH /api/users/:id` (admin only): zod-validated (name ≥3, email; password optional — omitted/empty keeps current); updates credential account hash when password given; 409 duplicate email, 404 unknown id
+- [x] `UserDialog` replaces `AddUserDialog`: single component with `mode: 'create' | 'edit'`; edit mode prefills name/email and empty password («برای حفظ رمز فعلی خالی بگذارید»)
+- [x] `UserTable`: new «عملیات» column with per-row pencil edit button (aria-label `ویرایش <name>`)
+- [x] Navbar: «کاربران» link hidden for agents; header shows `<name> (<role>)`; cursor-pointer on «خروج»
+- [x] DashboardPage: cursor-pointer on «تیکت جدید»
+- [x] Component tests: 34 total green (`UserDialog` 17: create 11 + edit 6; `UserTable` 5; `UsersPage` 12)
+- [x] Verified in browser: agent login hides users link + shows name; admin pencil-edit flow prefills dialog, saves (table updates via `setQueryData`), password kept when field empty; API checks: PATCH 200/400/404/409/401, old password still works after name-only PATCH
+
+## User Creation (2026-09-01)
+
+- [x] `POST /api/users` (admin only): zod-validated (name ≥3, email, password ≥8), creates user with forced `agent` role + better-auth credential account (`hashPassword`, `local:credential` — seed pattern) in a transaction; duplicate email → 409
+- [x] `AddUserDialog` (shadcn dialog + react-hook-form): name/email/password fields validated with zod schema (`@hookform/resolvers`, mirrors server schema), Persian error messages, email input `dir="ltr"`, duplicate-email server error mapped to the email field; dialog resets on open
+- [x] Dialog close button moved to top-left (default shadcn position overlaps the RTL title); custom `DialogClose` in `AddUserDialog` with `showCloseButton={false}`
+- [x] Users page: «افزودن کاربر» button above the table opens the dialog; new user prepended to the table via `setQueryData` in `useUsers.createUser`
+- [x] Component tests: `AddUserDialog.test.tsx` (11) + UsersPage dialog-integration tests (3) — 26 total green
+- [x] Verified agent login E2E in browser (admin → create agent via dialog → logout → agent sign-in → dashboard); agent sign-in confirmed working at API, Vite-proxy, and UI layers
 
 ## Data Layer (2026-08-31)
 
@@ -61,7 +90,8 @@ Audit findings resolved:
 - [ ] AI features from project-scope.md: email ingestion (Gmail), auto ticket creation from emails, AI classification/prioritization/summarization, knowledge retrieval, response generation, human handoff
 - [ ] Admin management screens (AI agents, models, knowledge base)
 - [x] Role-based access control in API (`requireRole` middleware; DELETE ticket and GET users are admin-only)
-- [ ] User CRUD (create/edit/delete agents) — currently users list is read-only
+- [x] Role-based access control in API (`requireRole` middleware; DELETE ticket and GET users are admin-only)
+- [x] User CRUD (create/edit/soft-delete agents) — all done; hard-delete/restore-from-trash pending
 - [ ] Ticket detail view / pagination / search & filters
 - [ ] Dark mode toggle (variables exist, no switcher yet)
 - [x] E2E tests (Playwright, 53 passing)
@@ -75,3 +105,5 @@ Audit findings resolved:
 - Client build bundles all Vazirmatn weights (~50 KB each woff2); browsers only fetch weights actually used.
 - better-auth does not reject failed sign-in — `AuthContext.signIn` throws manually so LoginPage shows the error box.
 - Vite may bump dev port when 5173 is busy; server CORS already allows any localhost port in dev.
+- First Vitest run on Windows can take ~1 min (cold workers); subsequent runs are ~3-5 s (threads pool configured in `client/vite.config.ts`).
+- `opencode.json` is gitignored (local tool config).

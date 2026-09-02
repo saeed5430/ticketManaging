@@ -71,7 +71,7 @@ export function DashboardPage() {
 
         {!showForm && (
           <div className="flex justify-end">
-            <Button onClick={handleNewTicket}>
+            <Button onClick={handleNewTicket} className="cursor-pointer">
               <Plus data-icon="inline-start" />
               تیکت جدید
             </Button>

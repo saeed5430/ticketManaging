@@ -1,5 +1,7 @@
 import type { User } from '../types/user';
+import { Loader2, Pencil, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -13,6 +15,10 @@ import {
 interface UserTableProps {
   users: User[];
   loading?: boolean;
+  onEdit?: (user: User) => void;
+  onDelete?: (user: User) => void;
+  // Id of the row currently being deleted (shows a spinner, disables buttons).
+  deletingId?: string | null;
 }
 
 const roleBadgeClasses: Record<User['role'], string> = {
@@ -52,7 +58,7 @@ function TableSkeleton({ columns }: { columns: number }) {
   );
 }
 
-export function UserTable({ users, loading }: UserTableProps) {
+export function UserTable({ users, loading, onEdit, onDelete, deletingId }: UserTableProps) {
   if (loading) {
     return (
       <div className="overflow-hidden rounded-xl border bg-card">
@@ -64,10 +70,11 @@ export function UserTable({ users, loading }: UserTableProps) {
               <TableHead className="h-11 px-4 text-start font-semibold">نقش</TableHead>
               <TableHead className="h-11 px-4 text-start font-semibold">وضعیت تایید</TableHead>
               <TableHead className="h-11 px-4 text-start font-semibold">تاریخ عضویت</TableHead>
+              <TableHead className="h-11 px-4 text-start font-semibold">عملیات</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            <TableSkeleton columns={5} />
+            <TableSkeleton columns={6} />
           </TableBody>
         </Table>
       </div>
@@ -92,6 +99,7 @@ export function UserTable({ users, loading }: UserTableProps) {
             <TableHead className="h-11 px-4 text-start font-semibold">نقش</TableHead>
             <TableHead className="h-11 px-4 text-start font-semibold">وضعیت تایید</TableHead>
             <TableHead className="h-11 px-4 text-start font-semibold">تاریخ عضویت</TableHead>
+            <TableHead className="h-11 px-4 text-start font-semibold">عملیات</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -110,6 +118,34 @@ export function UserTable({ users, loading }: UserTableProps) {
                 {user.emailVerified ? 'تایید شده' : 'تایید نشده'}
               </TableCell>
               <TableCell className="px-4 py-3">{formatDate(user.createdAt)}</TableCell>
+              <TableCell className="px-4 py-3">
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`ویرایش ${user.name || user.email}`}
+                  onClick={() => onEdit?.(user)}
+                  disabled={deletingId === user.id}
+                  className="cursor-pointer"
+                >
+                  <Pencil />
+                </Button>
+                {user.role === 'agent' && (
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`حذف ${user.name || user.email}`}
+                    onClick={() => onDelete?.(user)}
+                    disabled={deletingId === user.id}
+                    className="cursor-pointer text-destructive hover:text-destructive"
+                  >
+                    {deletingId === user.id ? (
+                      <Loader2 className="animate-spin" />
+                    ) : (
+                      <Trash2 />
+                    )}
+                  </Button>
+                )}
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>

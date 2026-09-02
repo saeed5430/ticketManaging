@@ -47,6 +47,10 @@ export function LoginPage() {
 
     const normalized = msg.toLowerCase()
 
+    if (normalized.includes('deleted') || normalized.includes('deactivated')) {
+      return 'حساب کاربری شما حذف شده است.'
+    }
+
     if (
       normalized.includes('invalid') ||
       normalized.includes('incorrect') ||

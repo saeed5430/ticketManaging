@@ -63,9 +63,11 @@ Implement quick filters for data exploration
 
 Polish & Deployment
 
-Add form validation and error handling
+Add form validation and error handling (done — react-hook-form validation, zod on server, Persian error mapping)
 
-Optimize performance and UI/UX
+Automated testing (component tests: Vitest + React Testing Library, 12 tests for user list; E2E: Playwright, 53 scenarios for login/auth — both green; remaining screens untested)
+
+Optimize performance and UI/UX (partially done — skeleton loading for tables)
 
 Containerize with Docker
 
