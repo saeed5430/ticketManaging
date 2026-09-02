@@ -1,6 +1,10 @@
 # Progress
 
-Last updated: 2026-09-01
+Last updated: 2026-09-02
+
+## User Management E2E (2026-09-02)
+
+- [x] `e2e/users-management.spec.ts` — 24 Playwright tests (suite total 77, all green): access control (admin/agent/unauth), read, create (validation matrix incl. Persian+English names, uppercase email normalization, duplicate 409 via UI, credentials sign-in), update (prefill, name-only, password rotation, empty-password-keeps, duplicate, cancel), soft delete (confirm/notice dialogs, reload persistence, deleted sign-in blocked, API guards 403/404/409/401), session revocation (second browser context bounced to /login), navigation. Unique per-run emails keep re-runs idempotent (persistent helpdesk_test DB)
 
 ## User Soft Delete (2026-09-01)
 

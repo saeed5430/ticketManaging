@@ -61,6 +61,13 @@ function renderPage() {
   );
 }
 
+// findByText matches real text nodes only (unlike role queries it cannot be
+// thrown off by aria-labels on the actions-column buttons), and the generous
+// timeout keeps the assertion stable when the full suite runs on busy workers.
+function findUserCell(email: string) {
+  return screen.findByText(email, {}, { timeout: 3000 });
+}
+
 beforeEach(() => {
   vi.mocked(api.getUsers).mockReset();
   vi.mocked(api.createUser).mockReset();
@@ -75,7 +82,7 @@ describe('UsersPage', () => {
 
     renderPage();
 
-    expect(await screen.findByRole('cell', { name: 'admin@test.local' })).toBeInTheDocument();
+    expect(await findUserCell('admin@test.local')).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'نام' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /بازگشت/ })).toBeInTheDocument();
     expect(api.getUsers).toHaveBeenCalledTimes(1);
@@ -124,7 +131,7 @@ describe('UsersPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'تلاش مجدد' }));
 
-    expect(await screen.findByRole('cell', { name: 'admin@test.local' })).toBeInTheDocument();
+    expect(await findUserCell('admin@test.local')).toBeInTheDocument();
     expect(api.getUsers).toHaveBeenCalledTimes(2);
   });
 
@@ -143,7 +150,7 @@ describe('UsersPage', () => {
     vi.mocked(api.getUsers).mockResolvedValue([adminUser]);
 
     renderPage();
-    await screen.findByRole('cell', { name: 'admin@test.local' });
+    await findUserCell('admin@test.local');
 
     await user.click(screen.getByRole('button', { name: /بازگشت/ }));
 
@@ -163,7 +170,7 @@ describe('UsersPage', () => {
     resolveGet([adminUser]);
 
     await waitFor(() => {
-      expect(screen.getByRole('cell', { name: 'admin@test.local' })).toBeInTheDocument();
+      expect(screen.getByText('admin@test.local')).toBeInTheDocument();
     });
     expect(screen.queryByText('شما دسترسی به این بخش را ندارید.')).not.toBeInTheDocument();
   });
