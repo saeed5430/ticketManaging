@@ -12,15 +12,40 @@ datasource db {
 }
 
 model Ticket {
-  id          String         @id @default(uuid()) @db.Uuid
-  title       String         @db.VarChar(200)
-  description String?
-  status      TicketStatus   @default(open)
-  priority    TicketPriority @default(medium)
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  id             String         @id @default(uuid()) @db.Uuid
+  title          String         @db.VarChar(200)
+  description    String?
+  status         TicketStatus   @default(open)
+  category       TicketCategory?
+  source         TicketSource   @default(manual)
+  requesterEmail String?
+  emailMessageId String?        @unique
+  assigneeId     String?
+  assignee       User?          @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  messages       TicketMessage[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
 
+  @@index([assigneeId])
   @@map("tickets")
+}
+
+model TicketMessage {
+  id        String     @id @default(uuid()) @db.Uuid
+  ticketId  String     @db.Uuid
+  ticket    Ticket     @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  // 'user' = requester (e.g. via email), 'agent' = support team reply
+  author    MessageAuthor
+  body      String
+  createdAt DateTime   @default(now())
+
+  @@index([ticketId, createdAt])
+  @@map("ticket_messages")
+}
+
+enum MessageAuthor {
+  user
+  agent
 }
 
 model User {
@@ -35,8 +60,9 @@ model User {
   deletedAt     DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
+  sessions        Session[]
+  accounts        Account[]
+  assignedTickets Ticket[]  @relation("TicketAssignee")
 
   @@map("user")
 }
@@ -96,11 +122,15 @@ enum TicketStatus {
   closed
 }
 
-enum TicketPriority {
-  low
-  medium
-  high
-  critical
+enum TicketCategory {
+  general
+  technical
+  refund
+}
+
+enum TicketSource {
+  manual
+  email
 }
 
 enum Role {

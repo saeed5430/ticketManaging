@@ -1,6 +1,9 @@
 import axios, { type AxiosResponse } from 'axios';
-import type { Ticket, CreateTicketInput, UpdateTicketInput } from '../types/ticket';
+import type { Ticket, TicketMessage, CreateTicketInput, UpdateTicketInput } from '../types/ticket';
 import type { User, CreateUserInput, UpdateUserInput } from '../types/user';
+
+export type TicketSortField = 'createdAt' | 'updatedAt' | 'title' | 'status';
+export type SortOrder = 'asc' | 'desc';
 
 const API_BASE = '/api';
 
@@ -47,12 +50,19 @@ async function request<T>(run: () => Promise<AxiosResponse<T>>): Promise<T> {
 
 // defind apis with the routes
 export const api = {
-  getTickets(): Promise<Ticket[]> {
-    return request<Ticket[]>(() => http.get('/tickets'));
+  getTickets(params?: {
+    sortBy?: TicketSortField;
+    sortOrder?: SortOrder;
+  }): Promise<Ticket[]> {
+    return request<Ticket[]>(() => http.get('/tickets', { params }));
   },
 
   getTicket(id: string): Promise<Ticket> {
     return request<Ticket>(() => http.get(`/tickets/${id}`));
+  },
+
+  createTicketMessage(id: string, body: string): Promise<TicketMessage> {
+    return request<TicketMessage>(() => http.post(`/tickets/${id}/messages`, { body }));
   },
 
   createTicket(data: CreateTicketInput): Promise<Ticket> {

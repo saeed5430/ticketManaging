@@ -78,21 +78,31 @@ async function main() {
           title: 'Fix login bug',
           description: 'Users cannot login with Google OAuth',
           status: 'open',
-          priority: 'high'
+          category: 'technical',
+          source: 'manual'
         },
         {
           title: 'Add dark mode',
           description: 'Implement dark/light theme toggle',
           status: 'in_progress',
-          priority: 'medium'
+          category: 'general',
+          source: 'manual'
+        },
+        {
+          title: 'Refund for duplicate charge',
+          description: 'Customer was charged twice for the same order',
+          status: 'closed',
+          category: 'refund',
+          source: 'email',
+          requesterEmail: 'customer@example.com',
+          emailMessageId: 'seed-message-1'
         }
       ]
     });
-    console.log('Seeded 2 tickets');
+    console.log('Seeded 3 tickets');
   } else {
     console.log('Tickets already seeded, skipping');
-  }
-}
+  }}
 
 main()
   .catch((e) => {

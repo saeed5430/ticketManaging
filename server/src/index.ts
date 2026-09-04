@@ -7,12 +7,17 @@ import { toNodeHandler } from 'better-auth/node';
 import { auth } from './auth.js';
 import { ticketsRouter } from './routes/tickets.js';
 import { usersRouter } from './routes/users.js';
+import { emailWebhookRouter, emailWebhookLimiter } from './routes/webhooks/email.js';
 
 const app: Application = express();
 const PORT = process.env.PORT || 3001;
 
 const isProd = process.env.NODE_ENV === 'production';
 const isTest = process.env.NODE_ENV === 'test';
+
+if (isProd && !process.env.EMAIL_WEBHOOK_SECRET) {
+  throw new Error('EMAIL_WEBHOOK_SECRET must be set in production');
+}
 
 app.use(helmet());
 
@@ -42,6 +47,7 @@ const ticketsLimiter = rateLimit({
 
 app.use('/api/tickets', ...(isTest ? [] : [ticketsLimiter]), ticketsRouter);
 app.use('/api/users', usersRouter);
+app.use('/api/webhooks/email', ...(isTest ? [] : [emailWebhookLimiter]), emailWebhookRouter);
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({ error: 'Not found' });
